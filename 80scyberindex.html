@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FUZZWORKS LLC // Operations Software &amp; Custom Guitars</title>
+  <style>
+    :root {
+      --bg-deep: #090414;
+      --bg-card: rgba(18, 9, 38, 0.86);
+      --neon-pink: #ff2a85;
+      --neon-cyan: #00f0ff;
+      --neon-amber: #ffb800;
+      --neon-purple: #b026ff;
+      --text-main: #f4f1ff;
+      --text-muted: #b7aed4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Courier New", Courier, monospace;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    /* Subtle CRT scanline overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.28) 3px,
+        rgba(0, 0, 0, 0.28) 4px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* 80s perspective laser floor */
+    .grid-floor {
+      position: fixed;
+      bottom: 0;
+      left: -25%;
+      width: 150%;
+      height: 44vh;
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 133, 0.32) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.32) 1px, transparent 1px);
+      background-size: 48px 36px;
+      transform: perspective(360px) rotateX(62deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 20%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 20%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient horizon glow */
+    .horizon-glow {
+      position: fixed;
+      bottom: 22vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      max-width: 95vw;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255, 42, 133, 0.26) 0%, rgba(176, 38, 255, 0.12) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--neon-cyan);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+      padding-bottom: 0.75rem;
+      margin-bottom: 2.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #39ff14;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #39ff14;
+      margin-right: 0.45rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 1.5rem 1rem 2rem;
+      position: relative;
+    }
+
+    /* Hybrid Computer-Amplifier Unit */
+    .cyber-amp-wrapper {
+      width: 220px;
+      height: 200px;
+      margin: 0 auto 1.5rem;
+      filter: drop-shadow(0 0 25px rgba(255, 42, 133, 0.55)) drop-shadow(0 0 40px rgba(0, 240, 255, 0.3));
+    }
+
+    h1 {
+      font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+      font-size: clamp(2.6rem, 7vw, 4.35rem);
+      font-style: italic;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 15%, #00f0ff 52%, #ff2a85 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.45)) drop-shadow(3px 3px 0px #ff2a85);
+      margin-bottom: 0.75rem;
+    }
+
+    .tagline {
+      color: var(--text-main);
+      font-size: 1.05rem;
+      max-width: 640px;
+      margin: 0 auto;
+      text-shadow: 0 0 8px rgba(176, 38, 255, 0.6);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0 2rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2), inset 0 0 18px rgba(0, 240, 255, 0.08);
+      padding: 1.65rem;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card.pink {
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.24), inset 0 0 18px rgba(255, 42, 133, 0.08);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.45), inset 0 0 20px rgba(0, 240, 255, 0.14);
+    }
+
+    .card.pink:hover {
+      box-shadow: 0 0 26px rgba(255, 42, 133, 0.5), inset 0 0 20px rgba(255, 42, 133, 0.14);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--bg-deep);
+      background: var(--neon-cyan);
+      padding: 0.15rem 0.55rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .card.pink .card-tag {
+      background: var(--neon-pink);
+      color: #ffffff;
+    }
+
+    .card h2 {
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 0.65rem;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .cta {
+      background: var(--bg-card);
+      border: 2px solid var(--neon-amber);
+      box-shadow: 0 0 22px rgba(255, 184, 0, 0.25), inset 0 0 16px rgba(255, 184, 0, 0.08);
+      padding: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+
+    .cta-title {
+      font-family: "Arial Black", Impact, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--neon-amber);
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .cta p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .btn-rad {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.75rem 1.4rem;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.65);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-rad:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.85);
+      border-color: var(--neon-cyan);
+    }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 42, 133, 0.35);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+  <div class="horizon-glow"></div>
+  <div class="grid-floor"></div>
+
+  <div class="container">
+    <div class="top-bar">
+      <span><span class="status-dot"></span>SYS.ONLINE // ROCKY POINT, NC</span>
+      <span>EST. 2026</span>
+    </div>
+
+    <header>
+      <div class="cyber-amp-wrapper">
+        <svg viewBox="0 0 220 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer Shadow & Background Glow -->
+          <defs>
+            <radialGradient id="screenGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#120926" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="neonPinkPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff2a85" />
+              <stop offset="100%" stop-color="#b026ff" />
+            </linearGradient>
+            <linearGradient id="grilleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#150a2b" />
+              <stop offset="100%" stop-color="#080312" />
+            </linearGradient>
+          </defs>
+
+          <!-- Computer/Amp Chasis & Enclosure -->
+          <rect x="18" y="15" width="184" height="175" rx="14" fill="#140a28" stroke="#ff2a85" stroke-width="4" />
+          <rect x="22" y="19" width="176" height="167" rx="10" fill="#0d051a" stroke="#00f0ff" stroke-width="2" />
+
+          <!-- Top Carry Handle / Heat Vents -->
+          <rect x="65" y="5" width="90" height="10" rx="3" fill="#ff2a85" stroke="#00f0ff" stroke-width="1.5" />
+          <line x1="80" y1="11" x2="140" y2="11" stroke="#090414" stroke-width="2" />
+          <rect x="35" y="23" width="150" height="4" fill="#1b0e36" />
+          <line x1="45" y1="25" x2="175" y2="25" stroke="#ff2a85" stroke-width="1.5" stroke-dasharray="3 3" />
+
+          <!-- CRT Computer Terminal Upper Section -->
+          <rect x="32" y="34" width="156" height="84" rx="8" fill="#1b0e36" stroke="#b026ff" stroke-width="2" />
+          <rect x="40" y="40" width="140" height="72" rx="12" fill="#06020c" stroke="#00f0ff" stroke-width="2" />
+          
+          <!-- Screen CRT Glass Curve & Matrix Grid -->
+          <rect x="44" y="44" width="132" height="64" rx="6" fill="#090518" />
+          <path d="M 44,76 Q 110,65 176,76" fill="none" stroke="rgba(0, 240, 255, 0.15)" stroke-width="1" />
+          
+          <!-- Terminal Text / Code / Oscilloscope Wave -->
+          <text x="50" y="56" fill="#ff2a85" font-family="Courier, monospace" font-size="7" font-weight="bold">FUZZWORKS OS v1.0</text>
+          <text x="50" y="65" fill="#00f0ff" font-family="Courier, monospace" font-size="6">SYS_READY_></text>
+          <path d="M 50,88 Q 65,70 80,92 T 110,84 T 140,94 T 170,82" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M 50,88 Q 65,70 80,92 T 110,84 T 140,94 T 170,82" fill="none" stroke="#ff2a85" stroke-width="1" stroke-linecap="round" stroke-dasharray="2 2" />
+          <circle cx="165" cy="54" r="3" fill="#39ff14" />
+          <circle cx="155" cy="54" r="2" fill="#ffb800" />
+
+          <!-- Dividing Amp Trim & Piping -->
+          <rect x="24" y="122" width="172" height="8" fill="#ff2a85" />
+          <line x1="24" y1="126" x2="196" y2="126" stroke="#00f0ff" stroke-width="1.5" />
+
+          <!-- Lower Guitar Amp Section -->
+          <!-- Speaker Mesh Background -->
+          <rect x="32" y="134" width="156" height="48" rx="4" fill="url(#grilleGrad)" stroke="#b026ff" stroke-width="1.5" />
+          <pattern id="dotPattern" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="rgba(255, 42, 133, 0.3)" />
+          </pattern>
+          <rect x="34" y="136" width="152" height="44" fill="url(#dotPattern)" />
+
+          <!-- Amp Control Panel Knobs & VU Meter -->
+          <!-- VU Meter -->
+          <rect x="38" y="141" width="36" height="26" rx="3" fill="#120926" stroke="#00f0ff" stroke-width="1.5" />
+          <path d="M 42,161 A 16 16 0 0 1 70,161" fill="none" stroke="#ffb800" stroke-width="1" />
+          <line x1="56" y1="163" x2="64" y2="146" stroke="#ff2a85" stroke-width="2" stroke-linecap="round" />
+          <text x="44" y="165" fill="#00f0ff" font-family="sans-serif" font-size="5" font-weight="bold">VU</text>
+
+          <!-- Knob 1: GAIN -->
+          <circle cx="88" cy="151" r="9" fill="#0d051a" stroke="#ff2a85" stroke-width="1.5" />
+          <line x1="88" y1="151" x2="88" y2="143" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" />
+          <text x="82" y="166" fill="#00f0ff" font-family="Courier, monospace" font-size="5" font-weight="bold">GAIN</text>
+
+          <!-- Knob 2: FUZZ -->
+          <circle cx="114" cy="151" r="9" fill="#0d051a" stroke="#00f0ff" stroke-width="1.5" />
+          <line x1="114" y1="151" x2="121" y2="146" stroke="#ff2a85" stroke-width="2" stroke-linecap="round" />
+          <text x="108" y="166" fill="#ff2a85" font-family="Courier, monospace" font-size="5" font-weight="bold">FUZZ</text>
+
+          <!-- Knob 3: TONE -->
+          <circle cx="140" cy="151" r="9" fill="#0d051a" stroke="#ff2a85" stroke-width="1.5" />
+          <line x1="140" y1="151" x2="135" y2="144" stroke="#00f0ff" stroke-width="2" stroke-linecap="round" />
+          <text x="134" y="166" fill="#00f0ff" font-family="Courier, monospace" font-size="5" font-weight="bold">TONE</text>
+
+          <!-- Input Jack -->
+          <circle cx="172" cy="151" r="8" fill="#1b0e36" stroke="#ffb800" stroke-width="1.5" />
+          <circle cx="172" cy="151" r="4" fill="#090414" stroke="#ff2a85" stroke-width="2" />
+          <text x="162" y="166" fill="#ffb800" font-family="Courier, monospace" font-size="5" font-weight="bold">INPUT</text>
+
+          <!-- Neon Corner Accents / Brackets -->
+          <path d="M 24,30 L 24,22 L 32,22" fill="none" stroke="#00f0ff" stroke-width="2" />
+          <path d="M 196,30 L 196,22 L 188,22" fill="none" stroke="#00f0ff" stroke-width="2" />
+          <path d="M 24,174 L 24,182 L 32,182" fill="none" stroke="#00f0ff" stroke-width="2" />
+          <path d="M 196,174 L 196,182 L 188,182" fill="none" stroke="#00f0ff" stroke-width="2" />
+        </svg>
+      </div>
+      <h1>FuzzWorks LLC</h1>
+      <p class="tagline">High-voltage operations software and custom-built guitars &mdash; engineered for raw speed, durability, and zero bloat.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <span class="card-tag">Division 01 // Software</span>
+        <h2>ERP &amp; Operations Systems</h2>
+        <p>Fast, keyboard-driven inventory receiving, warehouse control, delivery routing, and double-entry ledger software built for real-world retail and warehouse floors.</p>
+      </div>
+
+      <div class="card pink">
+        <span class="card-tag">Division 02 // Hardware</span>
+        <h2>Custom Guitars &amp; Audio</h2>
+        <p>Small-batch electric guitars, custom electronics, and shop-built audio gear wired with serviceable components and built to outlast trends.</p>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div>
+        <div class="cta-title">Direct Transmission</div>
+        <p>Inquiries regarding ERP deployments or custom shop builds:</p>
+      </div>
+      <a class="btn-rad" href="mailto:chase@fuzzworks.dev">chase@fuzzworks.dev</a>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 FuzzWorks LLC // All Rights Reserved</span>
+      <span>fuzzworks.dev</span>
+    </footer>
+  </div>
+</body>
+</html>
